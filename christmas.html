@@ -1,213 +1,73 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Merry Christmas</title>
-  <style>
-    :root {
-      --bg-color: #0f172a;
-      --tree-color: #10b981;
-      --tree-dark: #059669;
-      --trunk-color: #78350f;
-      --text-color: #f8fafc;
-    }
-
-    body {
-      margin: 0;
-      padding: 0;
-      height: 100vh;
-      overflow: hidden;
-      background-color: var(--bg-color);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      perspective: 1000px; /* 为 3D 交互做准备 */
-    }
-
-    /* 树的主容器 */
-    .tree-container {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transition: transform 0.1s ease-out;
-      transform-style: preserve-3d;
-    }
-
-    /* 树干 */
-    .trunk {
-      width: 30px;
-      height: 60px;
-      background-color: var(--trunk-color);
-      border-radius: 4px;
-      margin-top: -10px;
-      z-index: 1;
-    }
-
-    /* 树冠（三个三角形堆叠） */
-    .triangle {
-      width: 0;
-      height: 0;
-      border-left: solid transparent;
-      border-right: solid transparent;
-      border-bottom: solid var(--tree-color);
-      margin-bottom: -30px; /* 让它们重叠起来 */
-      position: relative;
-      z-index: 2;
-    }
-
-    .layer-1 {
-      border-width: 0 100px 120px 100px;
-      border-bottom-color: var(--tree-color);
-    }
-    .layer-2 {
-      border-width: 0 80px 100px 80px;
-      border-bottom-color: var(--tree-dark);
-      z-index: 3;
-    }
-    .layer-3 {
-      border-width: 0 55px 80px 55px;
-      border-bottom-color: var(--tree-color);
-      z-index: 4;
-    }
-
-    /* 顶部的星星 */
-    .star {
-      font-size: 40px;
-      line-height: 1;
-      margin-bottom: -15px;
-      z-index: 5;
-      animation: pulse 2s infinite alternate;
-    }
-
-    /* 彩灯装饰点 */
-    .ornament {
-      position: absolute;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      z-index: 10;
-      animation: twinkle 1.5s infinite alternate;
-    }
-
-    /* 定位彩灯 */
-    .o1 { top: 80px; left: -20px; background: #ef4444; animation-delay: 0s; }
-    .o2 { top: 110px; left: 30px; background: #fbbf24; animation-delay: 0.5s; }
-    .o3 { top: 160px; left: -60px; background: #3b82f6; animation-delay: 1s; }
-    .o4 { top: 190px; left: 50px; background: #ec4899; animation-delay: 0.2s; }
-    .o5 { top: 220px; left: -80px; background: #fbbf24; animation-delay: 0.8s; }
-    .o6 { top: 240px; left: 80px; background: #ef4444; animation-delay: 0.4s; }
-
-    /* 雪花 */
-    .snowflake {
-      position: absolute;
-      color: #fff;
-      font-size: 1em;
-      opacity: 0.8;
-      pointer-events: none;
-      animation: fall linear infinite;
-    }
-
-    /* 文字 */
-    .text {
-      position: absolute;
-      bottom: 40px;
-      color: var(--text-color);
-      font-size: 1.5rem;
-      letter-spacing: 4px;
-      opacity: 0.6;
-      pointer-events: none;
-    }
-
-    /* 动画定义 */
-    @keyframes pulse {
-      0% { transform: scale(1); filter: drop-shadow(0 0 5px #fbbf24); }
-      100% { transform: scale(1.1); filter: drop-shadow(0 0 20px #fbbf24); }
-    }
-
-    @keyframes twinkle {
-      0% { opacity: 0.3; transform: scale(0.8); }
-      100% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 10px currentColor; }
-    }
-
-    @keyframes fall {
-      to { transform: translateY(100vh); }
-    }
-  </style>
+<meta charset="UTF-8">
+<title>圣诞快乐</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100vh;
+  background:radial-gradient(ellipse at top,#1a2940 0%,#050810 70%);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  font-family:"Microsoft Yahei",sans-serif;
+}
+canvas{position:absolute;inset:0;z-index:1}
+.tree-wrap{position:relative;z-index:2;text-align:center}
+h1{
+  color:#fff;
+  font-size:32px;
+  margin-bottom:20px;
+  text-shadow:0 0 15px #ffd700;
+  letter-spacing:3px;
+}
+svg{filter:drop-shadow(0 0 12px rgba(46,204,113,.4))}
+.light{
+  animation:twinkle 1.2s infinite ease-in-out;
+}
+.light:nth-child(odd){animation-delay:.6s}
+@keyframes twinkle{
+  0%,100%{opacity:1;filter:brightness(1.4)}
+  50%{opacity:.35;filter:brightness(.6)}
+}
+.star{animation:glow 1s infinite alternate}
+@keyframes glow{
+  from{filter:drop-shadow(0 0 6px #ffd700)}
+  to{filter:drop-shadow(0 0 22px #fff7a8)}
+}
+.msg{
+  margin-top:18px;color:#e8f4ff;font-size:18px;
+}
+</style>
 </head>
 <body>
+<canvas id="snow"></canvas>
+<div class="tree-wrap">
+  <h1>Merry Christmas</h1>
+  <svg width="300" height="420" viewBox="0 0 300 420">
+    <g class="star">
+      <polygon points="150,15 158,35 180,35 162,48 169,70 150,57 131,70 138,48 120,35 142,35" fill="#ffd700"/>
+    </g>
+    <polygon points="150,60 90,150 210,150" fill="#177245"/>
+    <polygon points="150,110 70,230 230,230" fill="#1e8449"/>
+    <polygon points="150,170 50,320 250,320" fill="#27ae60"/>
+    <rect x="135" y="320" width="30" height="45" rx="4" fill="#6b3e26"/>
+    <circle class="light" cx="130" cy="120" r="5" fill="#ff5252"/>
+    <circle class="light" cx="170" cy="135" r="5" fill="#40c4ff"/>
+    <circle class="light" cx="110" cy="190" r="5" fill="#ffd740"/>
+    <circle class="light" cx="190" cy="200" r="5" fill="#ff80ab"/>
+    <circle class="light" cx="150" cy="215" r="5" fill="#69f0ae"/>
+    <circle class="light" cx="85" cy="280" r="5" fill="#ff5252"/>
+    <circle class="light" cx="130" cy="290" r="5" fill="#b388ff"/>
+    <circle class="light" cx="175" cy="285" r="5" fill="#40c4ff"/>
+    <circle class="light" cx="215" cy="295" r="5" fill="#ffd740"/>
+  </svg>
+  <div class="msg">愿你平安喜乐</div>
+</div>
 
-  <div class="tree-container" id="tree">
-    <div class="star">⭐</div>
-    
-    <div class="triangle layer-3">
-      <div class="ornament o2"></div>
-    </div>
-    
-    <div class="triangle layer-2">
-      <div class="ornament o1"></div>
-      <div class="ornament o4"></div>
-    </div>
-    
-    <div class="triangle layer-1">
-      <div class="ornament o3"></div>
-      <div class="ornament o5"></div>
-      <div class="ornament o6"></div>
-    </div>
-    
-    <div class="trunk"></div>
-  </div>
-
-  <div class="text">MERRY CHRISTMAS</div>
-
-  <script>
-    const tree = document.getElementById('tree');
-
-    // 1. 鼠标移动交互（3D 倾斜）
-    document.addEventListener('mousemove', (e) => {
-      const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
-      const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
-      tree.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
-    });
-
-    // 鼠标离开恢复原状
-    document.addEventListener('mouseleave', () => {
-      tree.style.transform = `rotateY(0deg) rotateX(0deg)`;
-      tree.style.transition = `transform 0.5s ease`;
-    });
-
-    document.addEventListener('mouseenter', () => {
-      tree.style.transition = `transform 0.1s ease-out`;
-    });
-
-    // 2. 极简雪花生成
-    function createSnow() {
-      const snowflake = document.createElement('div');
-      snowflake.classList.add('snowflake');
-      snowflake.innerHTML = '•'; // 极简小点
-      
-      // 随机大小和位置
-      const size = Math.random() * 10 + 5 + 'px';
-      snowflake.style.fontSize = size;
-      snowflake.style.left = Math.random() * 100 + 'vw';
-      snowflake.style.animationDuration = Math.random() * 3 + 3 + 's';
-      snowflake.style.opacity = Math.random() * 0.5 + 0.3;
-      
-      // 初始位置在屏幕上方
-      snowflake.style.top = '-10px';
-      
-      document.body.appendChild(snowflake);
-
-      // 动画结束后移除节点，防止页面卡顿
-      setTimeout(() => {
-        snowflake.remove();
-      }, 6000);
-    }
-
-    // 每隔 200 毫秒生成一片雪花
-    setInterval(createSnow, 200);
-  </script>
-</body>
-</html>
+<script>
+const cv=document.getElementById('snow');
+const
