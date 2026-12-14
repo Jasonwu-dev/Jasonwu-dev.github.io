@@ -3,31 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Merry Christmas 🎄</title>
+  <title>3D Christmas Tree 🎄</title>
   <style>
     body {
       margin: 0;
       padding: 0;
       overflow: hidden;
-      background: radial-gradient(circle at center, #0a1128 0%, #000000 100%);
+      background: radial-gradient(circle at center, #051024 0%, #000000 80%);
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
     canvas {
       display: block;
-      cursor: crosshair;
     }
     #greeting {
       position: absolute;
-      top: 20px;
+      top: 30px;
       width: 100%;
       text-align: center;
       color: #fff;
       font-size: 3rem;
-      font-weight: bold;
-      text-shadow: 0 0 10px #f5c6a5, 0 0 20px #e59b63, 0 0 30px #d1563a;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px #fff, 0 0 20px #ffeb3b, 0 0 40px #ff9800;
       pointer-events: none;
       opacity: 0;
-      animation: fadeIn 3s forwards;
+      animation: fadeIn 4s ease-in forwards;
       z-index: 10;
     }
     #subtitle {
@@ -35,11 +35,11 @@
       bottom: 30px;
       width: 100%;
       text-align: center;
-      color: #8bb4e7;
+      color: #b0c4de;
       font-size: 1.2rem;
       pointer-events: none;
       opacity: 0;
-      animation: fadeIn 3s 1s forwards;
+      animation: fadeIn 4s 1.5s ease-in forwards;
       z-index: 10;
     }
     @keyframes fadeIn {
@@ -49,8 +49,8 @@
 </head>
 <body>
 
-  <div id="greeting">Merry Christmas!</div>
-  <div id="subtitle">移动鼠标看看有什么魔法 ✨</div>
+  <div id="greeting">Merry Christmas</div>
+  <div id="subtitle">移动鼠标旋转视角 / 点击屏幕洒落魔法</div>
   <canvas id="canvas"></canvas>
 
   <script>
@@ -58,184 +58,293 @@
     const ctx = canvas.getContext('2d');
 
     let width, height;
+    let cx, cy;
     let particles = [];
     let snowflakes = [];
-    let angle = 0;
+    let magicStars = [];
     
-    // 鼠标交互：让树跟着鼠标倾斜
-    let mouseX = 0;
-    let mouseY = 0;
-    let targetRotationX = 0;
-    let targetRotationY = 0;
-    let currentRotationX = 0;
-    let currentRotationY = 0;
+    // 旋转参数
+    let angleY = 0;
+    let angleX = 0;
+    let targetAngleX = 0;
+    let targetAngleY = 0;
+    let autoRotateSpeed = 0.005;
 
     function resize() {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
+      cx = width / 2;
+      cy = height / 2 + 100; // 树稍微靠下一点
     }
     window.addEventListener('resize', resize);
     resize();
 
-    // 监听鼠标移动
+    // 鼠标交互
     window.addEventListener('mousemove', (e) => {
-      mouseX = (e.clientX - width / 2) / (width / 2);
-      mouseY = (e.clientY - height / 2) / (height / 2);
-      targetRotationY = mouseX * 0.5;
-      targetRotationX = mouseY * 0.5;
+      let mouseX = e.clientX - width / 2;
+      let mouseY = e.clientY - height / 2;
+      targetAngleY = mouseX * 0.0005;
+      targetAngleX = mouseY * 0.0003;
     });
 
-    // 圣诞树粒子类
+    // 点击发射魔法星
+    window.addEventListener('mousedown', (e) => {
+      for(let i=0; i<20; i++) {
+        magicStars.push(new MagicStar(e.clientX, e.clientY));
+      }
+    });
+
+    // 基础 3D 粒子类 (树叶、树干等)
     class Particle {
-      constructor(x, y, z, color) {
-        this.x = x;
-        this.y = y;
-        this.z = z;
+      constructor(x, y, z, color, size, isLight = false) {
+        this.x = x; this.y = y; this.z = z;
+        this.baseX = x; this.baseY = y; this.baseZ = z;
         this.color = color;
-        this.baseX = x;
-        this.baseY = y;
-        this.baseZ = z;
-        this.size = Math.random() * 2 + 1;
-        this.pulse = Math.random() * Math.PI * 2; // 呼吸灯闪烁相位
+        this.size = size;
+        this.isLight = isLight;
+        this.phase = Math.random() * Math.PI * 2; // 闪烁相位
       }
-      update() {
-        this.pulse += 0.05;
-        // 投影到 2D
-        let scale = 300 / (300 + this.z);
-        this.screenX = width / 2 + this.x * scale;
-        this.screenY = height / 2 + 150 + this.y * scale;
-        this.scale = scale;
+      
+      update(rotX, rotY) {
+        // Y轴旋转
+        let cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        let x1 = this.baseX * cosY - this.baseZ * sinY;
+        let z1 = this.baseZ * cosY + this.baseX * sinY;
+        
+        // X轴旋转
+        let cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        let y1 = this.baseY * cosX - z1 * sinX;
+        let z2 = z1 * cosX + this.baseY * sinX;
+
+        this.x = x1; this.y = y1; this.z = z2;
+        this.phase += this.isLight ? 0.1 : 0.02;
       }
+
       draw() {
-        ctx.beginPath();
-        // 发光效果
-        let opacity = 0.5 + Math.sin(this.pulse) * 0.5;
-        ctx.fillStyle = this.color;
-        ctx.globalAlpha = opacity;
-        ctx.arc(this.screenX, this.screenY, this.size * this.scale, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
+        // 透视投影公式
+        let fov = 500;
+        let scale = fov / (fov + this.z);
+        
+        // 过滤掉屏幕外的
+        let px = cx + this.x * scale;
+        let py = cy + this.y * scale;
+
+        if (px < 0 || px > width || py < 0 || py > height) return;
+
+        ctx.save();
+        ctx.translate(px, py);
+
+        if (this.isLight) {
+          // 彩灯发光效果
+          let alpha = 0.4 + Math.sin(this.phase) * 0.6;
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = this.color;
+          ctx.shadowBlur = 15 * scale;
+          ctx.shadowColor = this.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, this.size * scale * 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // 普通树叶/树干
+          ctx.fillStyle = this.color;
+          ctx.beginPath();
+          ctx.arc(0, 0, this.size * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
     }
 
-    // 雪花类
-    class Snowflake {
+    // 3D 雪花类
+    class Snow {
       constructor() {
-        this.x = Math.random() * width;
-        this.y = Math.random() * height - height;
+        this.x = Math.random() * width * 2 - width/2;
+        this.y = Math.random() * height * 2 - height/2;
+        this.z = Math.random() * 800 - 200;
         this.size = Math.random() * 2 + 0.5;
-        this.speed = Math.random() * 1 + 0.5;
-        this.opacity = Math.random() * 0.5 + 0.3;
-        this.drift = Math.random() * 0.5 - 0.25;
+        this.speedY = Math.random() * 1.5 + 0.5;
+        this.speedX = Math.random() * 1 - 0.5;
       }
       update() {
-        this.y += this.speed;
-        this.x += this.drift;
-        if (this.y > height) {
-          this.y = -10;
-          this.x = Math.random() * width;
+        this.y += this.speedY;
+        this.x += this.speedX;
+        if (this.y > height/2) {
+          this.y = -height/2;
+          this.x = Math.random() * width - width/2;
+          this.z = Math.random() * 800 - 200;
         }
       }
       draw() {
-        ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+        let fov = 500;
+        let scale = fov / (fov + this.z);
+        let px = cx + this.x * scale;
+        let py = cy + this.y * scale;
+        ctx.fillStyle = `rgba(255, 255, 255, ${scale})`;
+        ctx.beginPath();
+        ctx.arc(px, py, this.size * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 点击产生的魔法星
+    class MagicStar {
+      constructor(x, y) {
+        this.x = x; this.y = y;
+        this.vx = (Math.random() - 0.5) * 10;
+        this.vy = (Math.random() - 0.5) * 10;
+        this.life = 1;
+        this.color = `hsl(${Math.random() * 360}, 100%, 70%)`;
+        this.size = Math.random() * 3 + 2;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.1; // 重力
+        this.life -= 0.02;
+      }
+      draw() {
+        ctx.fillStyle = this.color;
+        ctx.globalAlpha = this.life;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = this.color;
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
         ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.shadowBlur = 0;
       }
     }
 
-    // 初始化生成圣诞树
-    function initTree() {
+    // 构建整棵 3D 树
+    function buildTree() {
       particles = [];
-      const treeHeight = 400;
-      const baseRadius = 150;
-      const layers = 80; // 树的螺旋层数
-
-      for (let i = 0; i < layers; i++) {
-        let y = -i * (treeHeight / layers); // 向上生长
-        let radius = baseRadius * (1 - i / layers); // 越往上越细
-        
-        // 每层画一圈
-        let numParticles = Math.floor(radius);
-        for (let j = 0; j < numParticles; j++) {
-          let theta = (j / numParticles) * Math.PI * 2;
-          
-          // 彩色灯串 (每隔几个点缀一个亮色)
-          let color = `hsl(${120 + Math.random() * 20}, 70%, ${30 + Math.random() * 20}%)`; // 松树绿
-          if (Math.random() < 0.05) {
-            color = `hsl(${Math.random() * 360}, 100%, 60%)`; // 彩色霓虹灯
-          }
-
-          // 稍微加点随机分布，让树看起来毛茸茸的
-          let rX = (radius + (Math.random() * 10 - 5)) * Math.cos(theta);
-          let rZ = (radius + (Math.random() * 10 - 5)) * Math.sin(theta);
-          let rY = y + (Math.random() * 10 - 5);
-
-          particles.push(new Particle(rX, rY, rZ, color));
+      
+      // 1. 树干 (圆柱体)
+      const trunkHeight = 120;
+      const trunkRadius = 20;
+      for (let y = 0; y < trunkHeight; y += 4) {
+        for (let a = 0; a < Math.PI * 2; a += 0.2) {
+          let r = trunkRadius + Math.random() * 5;
+          particles.push(new Particle(
+            Math.cos(a) * r, 
+            y, 
+            Math.sin(a) * r, 
+            '#4a2e15', // 棕色
+            Math.random() * 2 + 1
+          ));
         }
       }
 
-      // 树顶的星星
-      for (let i = 0; i < 30; i++) {
-        let starColor = `hsl(${45 + Math.random() * 10}, 100%, ${60 + Math.random() * 40}%)`;
+      // 2. 树根 (向外延伸)
+      for (let i = 0; i < 50; i++) {
+        let a = Math.random() * Math.PI * 2;
+        let r = 20 + Math.random() * 40;
         particles.push(new Particle(
-          Math.random() * 10 - 5, 
-          -treeHeight - 20 + Math.random() * 10 - 5, 
-          Math.random() * 10 - 5, 
-          starColor
+          Math.cos(a) * r,
+          Math.random() * 20 - 10, // 贴地
+          Math.sin(a) * r,
+          '#3b2310',
+          Math.random() * 2 + 1
+        ));
+      }
+
+      // 3. 树冠 (多层圆锥)
+      const layers = 6; // 树有几层
+      const layerHeight = 70;
+      const maxRadius = 160;
+      let currentY = trunkHeight - 20;
+
+      for (let l = 0; l < layers; l++) {
+        // 越往上越窄、越矮
+        let layerRadius = maxRadius * (1 - l / layers);
+        let thisLayerHeight = layerHeight * (1 - l / (layers * 2));
+        
+        // 生成锥形表面的粒子
+        for (let i = 0; i < 600; i++) {
+          let yOffset = Math.random() * thisLayerHeight;
+          // 锥形半径
+          let r = layerRadius * (1 - yOffset / thisLayerHeight);
+          
+          let a = Math.random() * Math.PI * 2;
+          
+          let px = Math.cos(a) * r;
+          let py = currentY - yOffset;
+          let pz = Math.sin(a) * r;
+
+          // 树叶颜色 (深绿到浅绿)
+          let greenLight = 20 + Math.random() * 30 + (l * 3); 
+          let color = `hsl(120, 60%, ${greenLight}%)`;
+
+          particles.push(new Particle(px, py, pz, color, Math.random() * 2 + 1));
+        }
+        currentY -= thisLayerHeight - 10;
+      }
+
+      // 4. 装饰彩灯 (螺旋分布)
+      const numLights = 150;
+      for (let i = 0; i < numLights; i++) {
+        let t = i / numLights; // 从 0 到 1
+        let y = trunkHeight - 20 - t * (trunkHeight * 1.2); 
+        let r = maxRadius * (1 - t) * 0.95; // 在树的表面
+        let a = t * Math.PI * 40; // 绕很多圈
+
+        let px = Math.cos(a) * r;
+        let pz = Math.sin(a) * r;
+
+        let colors = ['#ff3333', '#ffff33', '#3399ff', '#ff33cc', '#33ffcc'];
+        let lightColor = colors[Math.floor(Math.random() * colors.length)];
+
+        particles.push(new Particle(px, y, pz, lightColor, Math.random() * 2 + 2, true));
+      }
+
+      // 5. 树顶的金色大星星
+      for (let i = 0; i < 100; i++) {
+        particles.push(new Particle(
+          (Math.random() - 0.5) * 30,
+          currentY - Math.random() * 30,
+          (Math.random() - 0.5) * 30,
+          '#ffdd00',
+          Math.random() * 3 + 2,
+          true
         ));
       }
     }
 
-    // 初始化雪花
-    for (let i = 0; i < 150; i++) {
-      snowflakes.push(new Snowflake());
+    // 初始化
+    buildTree();
+    for (let i = 0; i < 200; i++) {
+      snowflakes.push(new Snow());
     }
-
-    initTree();
 
     // 动画循环
     function animate() {
       ctx.clearRect(0, 0, width, height);
 
-      // 平滑鼠标交互
-      currentRotationX += (targetRotationX - currentRotationX) * 0.05;
-      currentRotationY += (targetRotationY - currentRotationY) * 0.05;
-      angle += 0.01; // 自动旋转
+      // 平滑鼠标倾斜
+      angleX += (targetAngleX - angleX) * 0.05;
+      // 自动旋转 + 鼠标控制
+      angleY += autoRotateSpeed + (targetAngleY - angleY) * 0.05;
 
-      // 渲染雪花在最底层
+      // 渲染雪花 (在树的底层)
       snowflakes.forEach(snow => {
         snow.update();
         snow.draw();
       });
 
-      // 根据 Y 轴深度排序，实现伪 3D 遮挡效果
-      let sortedParticles = [...particles];
-      
-      // 应用旋转矩阵
-      let cosA = Math.cos(angle + currentRotationY);
-      let sinA = Math.sin(angle + currentRotationY);
-      let cosB = Math.cos(currentRotationX);
-      let sinB = Math.sin(currentRotationX);
+      // 渲染魔法星
+      for (let i = magicStars.length - 1; i >= 0; i--) {
+        magicStars[i].update();
+        magicStars[i].draw();
+        if (magicStars[i].life <= 0) magicStars.splice(i, 1);
+      }
 
-      sortedParticles.forEach(p => {
-        // 绕 Y 轴旋转
-        let x1 = p.baseX * cosA - p.baseZ * sinA;
-        let z1 = p.baseZ * cosA + p.baseX * sinA;
-        
-        // 绕 X 轴旋转 (响应鼠标上下)
-        let y1 = p.baseY * cosB - z1 * sinB;
-        let z2 = z1 * cosB + p.baseY * sinB;
+      // 3D 深度排序 (Z轴越小的在后面先画)
+      let renderList = particles;
+      renderList.forEach(p => p.update(angleX, angleY));
+      renderList.sort((a, b) => b.z - a.z);
 
-        p.x = x1;
-        p.y = y1;
-        p.z = z2;
-        p.update();
-      });
-
-      sortedParticles.sort((a, b) => b.z - a.z);
-
-      sortedParticles.forEach(p => p.draw());
+      // 渲染树的粒子
+      renderList.forEach(p => p.draw());
 
       requestAnimationFrame(animate);
     }
