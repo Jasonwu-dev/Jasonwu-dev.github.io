@@ -3,383 +3,211 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Merry Christmas 🎄</title>
+  <title>Merry Christmas</title>
   <style>
+    :root {
+      --bg-color: #0f172a;
+      --tree-color: #10b981;
+      --tree-dark: #059669;
+      --trunk-color: #78350f;
+      --text-color: #f8fafc;
+    }
+
     body {
       margin: 0;
       padding: 0;
+      height: 100vh;
       overflow: hidden;
-      /* 参考图中深邃的藏青色背景 */
-      background-color: #213558;
-      font-family: 'Brush Script MT', 'Comic Sans MS', cursive, sans-serif;
+      background-color: var(--bg-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      perspective: 1000px; /* 为 3D 交互做准备 */
     }
-    canvas {
-      display: block;
+
+    /* 树的主容器 */
+    .tree-container {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.1s ease-out;
+      transform-style: preserve-3d;
     }
-    /* 左上角的艺术字（模拟参考图） */
-    .header-text {
-      position: absolute;
-      top: 40px;
-      left: 50px;
-      color: #d12a2a;
-      font-size: 3.5rem;
-      line-height: 1;
-      pointer-events: none;
-      transform: rotate(-5deg);
-      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-      z-index: 10;
-    }
-    .header-text span {
-      display: block;
-      font-size: 2rem;
+
+    /* 树干 */
+    .trunk {
+      width: 30px;
+      height: 60px;
+      background-color: var(--trunk-color);
+      border-radius: 4px;
       margin-top: -10px;
-      margin-left: 20px;
+      z-index: 1;
     }
-    /* 移动端适配 */
-    @media (max-width: 600px) {
-      .header-text { font-size: 2rem; top: 20px; left: 20px; }
-      .header-text span { font-size: 1.2rem; }
+
+    /* 树冠（三个三角形堆叠） */
+    .triangle {
+      width: 0;
+      height: 0;
+      border-left: solid transparent;
+      border-right: solid transparent;
+      border-bottom: solid var(--tree-color);
+      margin-bottom: -30px; /* 让它们重叠起来 */
+      position: relative;
+      z-index: 2;
+    }
+
+    .layer-1 {
+      border-width: 0 100px 120px 100px;
+      border-bottom-color: var(--tree-color);
+    }
+    .layer-2 {
+      border-width: 0 80px 100px 80px;
+      border-bottom-color: var(--tree-dark);
+      z-index: 3;
+    }
+    .layer-3 {
+      border-width: 0 55px 80px 55px;
+      border-bottom-color: var(--tree-color);
+      z-index: 4;
+    }
+
+    /* 顶部的星星 */
+    .star {
+      font-size: 40px;
+      line-height: 1;
+      margin-bottom: -15px;
+      z-index: 5;
+      animation: pulse 2s infinite alternate;
+    }
+
+    /* 彩灯装饰点 */
+    .ornament {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      z-index: 10;
+      animation: twinkle 1.5s infinite alternate;
+    }
+
+    /* 定位彩灯 */
+    .o1 { top: 80px; left: -20px; background: #ef4444; animation-delay: 0s; }
+    .o2 { top: 110px; left: 30px; background: #fbbf24; animation-delay: 0.5s; }
+    .o3 { top: 160px; left: -60px; background: #3b82f6; animation-delay: 1s; }
+    .o4 { top: 190px; left: 50px; background: #ec4899; animation-delay: 0.2s; }
+    .o5 { top: 220px; left: -80px; background: #fbbf24; animation-delay: 0.8s; }
+    .o6 { top: 240px; left: 80px; background: #ef4444; animation-delay: 0.4s; }
+
+    /* 雪花 */
+    .snowflake {
+      position: absolute;
+      color: #fff;
+      font-size: 1em;
+      opacity: 0.8;
+      pointer-events: none;
+      animation: fall linear infinite;
+    }
+
+    /* 文字 */
+    .text {
+      position: absolute;
+      bottom: 40px;
+      color: var(--text-color);
+      font-size: 1.5rem;
+      letter-spacing: 4px;
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    /* 动画定义 */
+    @keyframes pulse {
+      0% { transform: scale(1); filter: drop-shadow(0 0 5px #fbbf24); }
+      100% { transform: scale(1.1); filter: drop-shadow(0 0 20px #fbbf24); }
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.3; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1.2); box-shadow: 0 0 10px currentColor; }
+    }
+
+    @keyframes fall {
+      to { transform: translateY(100vh); }
     }
   </style>
 </head>
 <body>
 
-  <div class="header-text">
-    Merry<br><span>Christmas</span>
+  <div class="tree-container" id="tree">
+    <div class="star">⭐</div>
+    
+    <div class="triangle layer-3">
+      <div class="ornament o2"></div>
+    </div>
+    
+    <div class="triangle layer-2">
+      <div class="ornament o1"></div>
+      <div class="ornament o4"></div>
+    </div>
+    
+    <div class="triangle layer-1">
+      <div class="ornament o3"></div>
+      <div class="ornament o5"></div>
+      <div class="ornament o6"></div>
+    </div>
+    
+    <div class="trunk"></div>
   </div>
-  <canvas id="canvas"></canvas>
+
+  <div class="text">MERRY CHRISTMAS</div>
 
   <script>
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    
-    let width, height, cx, cy;
-    let mouseX = 0, mouseY = 0;
-    let targetX = 0, targetY = 0;
-    
-    // 颜色调色板
-    const colors = {
-      bg: '#213558',
-      treeDark: '#335c81',
-      treeMid: '#699cc8',
-      treeLight: '#a3c8e8',
-      treeHighlight: '#e3f0ff',
-      trunk: '#1a2a40',
-      snow: '#ffffff',
-      ornaments: ['#ff4d4d', '#ffcc00', '#4dff4d', '#ff66cc', '#ff9933']
-    };
+    const tree = document.getElementById('tree');
 
-    function resize() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-      cx = width / 2;
-      cy = height / 2 + 100; // 树根位置
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    window.addEventListener('mousemove', (e) => {
-      // 计算鼠标相对中心的位置，用于产生 3D 视差
-      mouseX = (e.clientX - width / 2) / width;
-      mouseY = (e.clientY - height / 2) / height;
+    // 1. 鼠标移动交互（3D 倾斜）
+    document.addEventListener('mousemove', (e) => {
+      const xAxis = (window.innerWidth / 2 - e.pageX) / 25;
+      const yAxis = (window.innerHeight / 2 - e.pageY) / 25;
+      tree.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
     });
 
-    // 绘制带有笔触感的线条
-    function drawBrushStroke(x, y, length, angle, width, color, alpha) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
+    // 鼠标离开恢复原状
+    document.addEventListener('mouseleave', () => {
+      tree.style.transform = `rotateY(0deg) rotateX(0deg)`;
+      tree.style.transition = `transform 0.5s ease`;
+    });
+
+    document.addEventListener('mouseenter', () => {
+      tree.style.transition = `transform 0.1s ease-out`;
+    });
+
+    // 2. 极简雪花生成
+    function createSnow() {
+      const snowflake = document.createElement('div');
+      snowflake.classList.add('snowflake');
+      snowflake.innerHTML = '•'; // 极简小点
       
-      // 每一笔由几条略微抖动的线段叠加，模拟油画质感
-      for(let i=0; i<3; i++) {
-        ctx.beginPath();
-        let offsetY = (Math.random() - 0.5) * 4;
-        // 贝塞尔曲线实现微微下垂的针叶感
-        ctx.moveTo(0, offsetY);
-        ctx.quadraticCurveTo(length/2, offsetY + (Math.random()*4), length, offsetY + (Math.random()*8-4));
-        
-        ctx.lineWidth = width + Math.random() * 2;
-        ctx.lineCap = 'round';
-        ctx.strokeStyle = color;
-        ctx.globalAlpha = alpha * (0.6 + Math.random() * 0.4);
-        ctx.stroke();
-      }
-      ctx.restore();
+      // 随机大小和位置
+      const size = Math.random() * 10 + 5 + 'px';
+      snowflake.style.fontSize = size;
+      snowflake.style.left = Math.random() * 100 + 'vw';
+      snowflake.style.animationDuration = Math.random() * 3 + 3 + 's';
+      snowflake.style.opacity = Math.random() * 0.5 + 0.3;
+      
+      // 初始位置在屏幕上方
+      snowflake.style.top = '-10px';
+      
+      document.body.appendChild(snowflake);
+
+      // 动画结束后移除节点，防止页面卡顿
+      setTimeout(() => {
+        snowflake.remove();
+      }, 6000);
     }
 
-    // 绘制发光的彩球
-    function drawOrnament(x, y, radius, color) {
-      ctx.save();
-      // 阴影发光
-      ctx.shadowBlur = 15;
-      ctx.shadowColor = color;
-      
-      // 径向渐变制造立体球感
-      let gradient = ctx.createRadialGradient(x - radius*0.3, y - radius*0.3, radius*0.1, x, y, radius);
-      gradient.addColorStop(0, '#ffffff');
-      gradient.addColorStop(0.3, color);
-      gradient.addColorStop(1, '#000000');
-      
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fillStyle = gradient;
-      ctx.fill();
-      
-      // 高光点
-      ctx.beginPath();
-      ctx.arc(x - radius*0.3, y - radius*0.3, radius*0.15, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,255,255,0.8)';
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // 绘制树顶的金色星星
-    function drawStar(time) {
-      let starY = cy - 460 + targetY * 10;
-      let starX = cx + targetX * 20;
-      let scale = 1 + Math.sin(time * 0.003) * 0.05; // 呼吸缩放
-      
-      ctx.save();
-      ctx.translate(starX, starY);
-      ctx.scale(scale, scale);
-      
-      // 巨大的光晕
-      let glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 60);
-      glow.addColorStop(0, 'rgba(255, 230, 100, 0.8)');
-      glow.addColorStop(0.4, 'rgba(255, 200, 50, 0.3)');
-      glow.addColorStop(1, 'rgba(255, 200, 50, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, 60, 0, Math.PI * 2);
-      ctx.fill();
-      
-      // 十字星芒
-      ctx.beginPath();
-      ctx.moveTo(-80, 0); ctx.lineTo(80, 0);
-      ctx.moveTo(0, -80); ctx.lineTo(0, 80);
-      ctx.strokeStyle = 'rgba(255, 230, 100, 0.5)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // 五角星路径
-      ctx.beginPath();
-      for (let i = 0; i < 5; i++) {
-        let angle = (i * 72 - 90) * Math.PI / 180;
-        let x = Math.cos(angle) * 25;
-        let y = Math.sin(angle) * 25;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-        
-        // 内角
-        let innerAngle = ((i + 0.5) * 72 - 90) * Math.PI / 180;
-        let ix = Math.cos(innerAngle) * 10;
-        let iy = Math.sin(innerAngle) * 10;
-        ctx.lineTo(ix, iy);
-      }
-      ctx.closePath();
-      
-      let starGradient = ctx.createLinearGradient(0, -25, 0, 25);
-      starGradient.addColorStop(0, '#ffffaa');
-      starGradient.addColorStop(1, '#ffcc00');
-      ctx.fillStyle = starGradient;
-      ctx.fill();
-      
-      ctx.restore();
-    }
-
-    // 预先生成树的结构（挂饰、金线的位置）
-    const treeLayers = [];
-    const ornaments = [];
-    const goldLines = [];
-    
-    function generateTreeData() {
-      treeLayers.length = 0;
-      ornaments.length = 0;
-      goldLines.length = 0;
-      
-      // 构建 7 层树枝
-      const layers = 7;
-      const startY = cy - 80;
-      const topY = cy - 420;
-      const maxRadius = 220;
-      
-      for (let l = 0; l < layers; l++) {
-        let layerY = startY + (topY - startY) * (l / layers);
-        let nextLayerY = startY + (topY - startY) * ((l+1) / layers);
-        let radius = maxRadius * (1 - l / layers);
-        
-        let branches = [];
-        // 每层画很多笔触
-        let numBranches = Math.floor(radius * 1.5);
-        for (let i = 0; i < numBranches; i++) {
-          let angle = Math.PI + (Math.random() * Math.PI); // 偏向左右和下方
-          let length = radius * (0.6 + Math.random() * 0.4);
-          // 起始位置在树干附近
-          let sx = (Math.random() - 0.5) * (radius * 0.3);
-          let sy = layerY + Math.random() * (nextLayerY - layerY);
-          
-          // 根据深度随机分配颜色
-          let color = colors.treeMid;
-          let r = Math.random();
-          if (r > 0.8) color = colors.treeHighlight;
-          else if (r > 0.5) color = colors.treeLight;
-          else if (r > 0.2) color = colors.treeMid;
-          else color = colors.treeDark;
-          
-          let w = 2 + Math.random() * 4;
-          branches.push({ sx, sy, length, angle, color, w });
-        }
-        
-        // 在每层随机挂几个彩球
-        let numOrn = 3 + Math.floor(Math.random() * 3);
-        for (let i = 0; i < numOrn; i++) {
-          let ox = (Math.random() - 0.5) * radius * 1.6;
-          let oy = layerY + Math.random() * 30 - 10;
-          let or = 6 + Math.random() * 6;
-          let color = colors.ornaments[Math.floor(Math.random() * colors.ornaments.length)];
-          ornaments.push({ x: ox, y: oy, r: or, color });
-        }
-        
-        treeLayers.push({ branches, y: layerY, radius });
-      }
-      
-      // 生成几条金色的螺旋线（用于缠绕树）
-      for (let i = 0; i < 4; i++) {
-        goldLines.push({
-          startY: cy - 100 - i * 80,
-          radius: maxRadius * (1 - i * 0.2),
-          phase: Math.random() * Math.PI * 2
-        });
-      }
-    }
-
-    generateTreeData();
-
-    // 雪花
-    const snowflakes = [];
-    for (let i = 0; i < 150; i++) {
-      snowflakes.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: Math.random() * 2 + 1,
-        speed: Math.random() * 1 + 0.5,
-        depth: Math.random() // 用于视差
-      });
-    }
-
-    let time = 0;
-    
-    function animate() {
-      time++;
-      
-      // 平滑鼠标位置（3D 视差效果）
-      targetX += (mouseX - targetX) * 0.05;
-      targetY += (mouseY - targetY) * 0.05;
-
-      // 清屏
-      ctx.fillStyle = colors.bg;
-      ctx.fillRect(0, 0, width, height);
-
-      // 1. 绘制底层雪地
-      ctx.save();
-      ctx.translate(cx + targetX * 30, cy + 40 + targetY * 30);
-      for(let i=0; i<10; i++) {
-        drawBrushStroke((Math.random()-0.5)*400, Math.random()*40, 150 + Math.random()*100, Math.PI, 10+Math.random()*15, '#e3f0ff', 0.4);
-      }
-      ctx.restore();
-
-      // 2. 绘制树干
-      ctx.save();
-      ctx.translate(cx + targetX * 20, cy + targetY * 20);
-      ctx.fillStyle = colors.trunk;
-      ctx.beginPath();
-      ctx.moveTo(-15, 0);
-      ctx.lineTo(15, 0);
-      ctx.lineTo(5, -100);
-      ctx.lineTo(-5, -100);
-      ctx.fill();
-      
-      // 树干上的纹理
-      for(let i=0; i<10; i++) {
-        drawBrushStroke((Math.random()-0.5)*20, -Math.random()*80, 30, Math.PI/4 + Math.random(), 2, '#2a405e', 0.6);
-      }
-      ctx.restore();
-
-      // 3. 逐层绘制树枝
-      treeLayers.forEach(layer => {
-        ctx.save();
-        // 离屏幕中心越近的层视差越大（假 3D）
-        let parallaxIntensity = 1 - (Math.abs(layer.y - cy) / height);
-        ctx.translate(cx + targetX * 40 * parallaxIntensity, layer.y + targetY * 20 * parallaxIntensity);
-        
-        layer.branches.forEach(b => {
-          drawBrushStroke(b.sx, b.sy - layer.y, b.length, b.angle, b.w, b.color, 0.8);
-        });
-        ctx.restore();
-      });
-
-      // 4. 绘制金色缠绕线
-      goldLines.forEach((line, index) => {
-        ctx.save();
-        ctx.translate(cx + targetX * 30, line.startY + targetY * 15);
-        
-        ctx.beginPath();
-        ctx.setLineDash([5, 15]); // 虚线效果
-        ctx.lineDashOffset = -time * 0.5; // 虚线流动动画
-        
-        for (let i = -Math.PI; i <= Math.PI; i+=0.1) {
-          let x = Math.sin(i) * line.radius;
-          let y = Math.cos(i) * line.radius * 0.3 + Math.sin(time*0.02 + index)*10; // 椭圆透视
-          if (i === -Math.PI) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        
-        ctx.strokeStyle = 'rgba(255, 215, 0, 0.6)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.restore();
-      });
-
-      // 5. 绘制彩球 (按照 Y 轴排序，前面的盖住后面的)
-      ornaments.sort((a, b) => a.y - b.y);
-      ornaments.forEach(orn => {
-        ctx.save();
-        let parallax = 1 - (Math.abs(orn.y - cy) / height);
-        ctx.translate(cx + targetX * 50 * parallax, orn.y + targetY * 25 * parallax);
-        
-        // 轻微上下浮动
-        let floatY = Math.sin(time * 0.05 + orn.x) * 2;
-        ctx.translate(0, floatY);
-        
-        drawOrnament(0, 0, orn.r, orn.color);
-        ctx.restore();
-      });
-
-      // 6. 绘制树顶星星
-      drawStar(time);
-
-      // 7. 绘制雪花 (带视差)
-      snowflakes.forEach(snow => {
-        snow.y += snow.speed;
-        if (snow.y > height) {
-          snow.y = -10;
-          snow.x = Math.random() * width;
-        }
-        
-        // 雪花受鼠标视差影响
-        let px = snow.x + targetX * 100 * snow.depth;
-        let py = snow.y + targetY * 100 * snow.depth;
-        
-        ctx.beginPath();
-        ctx.arc(px, py, snow.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255, 255, 255, ${0.3 + snow.depth * 0.7})`;
-        ctx.fill();
-      });
-
-      requestAnimationFrame(animate);
-    }
-
-    animate();
+    // 每隔 200 毫秒生成一片雪花
+    setInterval(createSnow, 200);
   </script>
 </body>
 </html>
